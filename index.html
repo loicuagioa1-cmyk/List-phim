@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sổ phim</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f7eaf0">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7eaf0;--fg:#3a2330;--mute:#8a6677;--line:#e3a9bf;--tint:rgba(232,111,154,.10);--glow:rgba(232,111,154,.28);--acc:#e86f9a;--accFg:#fff;
+box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1220;--fg:#f6e3ec;--mute:#b793a6;--line:#7a4a62;--tint:rgba(240,138,176,.09);--glow:rgba(240,138,176,.22);--acc:#f08ab0;--accFg:#2a1020}}
+:root[data-theme="dark"]{--bg:#1c1220;--fg:#f6e3ec;--mute:#b793a6;--line:#7a4a62;--tint:rgba(240,138,176,.09);--glow:rgba(240,138,176,.22);--acc:#f08ab0;--accFg:#2a1020}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(60% 40% at 50% 48%,var(--glow),transparent 70%),var(--bg);color:var(--fg);font-family:"Be Vietnam Pro",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#view{flex:1;position:relative;min-height:0}
+#persp{position:absolute;inset:0;perspective:950px;perspective-origin:50% 45%}
+#stage{position:absolute;left:50%;top:46%;width:0;height:0;transform-style:preserve-3d}
+.p{position:absolute;left:0;top:0;width:176px;height:264px;border-radius:12px;overflow:hidden;cursor:pointer;background:var(--tint) center/cover no-repeat;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:var(--mute);will-change:transform;backface-visibility:visible}
+.p.has{border:0;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.p i{font-style:normal;font-size:38px;line-height:1}
+.p em{font-style:normal;font-size:13px}
+.p.has i,.p.has em{display:none}
+#info{text-align:center;padding:0 20px 26px;min-height:124px}
+#t{font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:600;display:block;min-height:32px}
+#t:empty::before{content:"Chưa có tên phim";color:var(--mute);font-weight:400}
+#info small{color:var(--mute);font-size:13px;display:block;margin-top:6px}
+#meta{letter-spacing:.2px}
+#info #qq{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#info #qq:empty{display:none}
+/* chi tiết */
+#d{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;display:none;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);touch-action:pan-y}
+#d .in{max-width:560px;margin:0 auto;padding:8px 18px 56px}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.hd button{width:44px;height:44px;border:0;border-radius:50%;background:var(--tint);font-size:20px;display:flex;align-items:center;justify-content:center}
+#cf{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--tint);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14px}
+#cf[hidden]{display:none}
+#cf div{display:flex;gap:8px}
+#cf button{border:1px solid var(--line);background:none;border-radius:999px;padding:7px 14px;font-size:13px}
+#cf #yes{background:var(--acc);border-color:var(--acc);color:var(--accFg);font-weight:600}
+.top{display:flex;gap:14px;align-items:center;margin:14px 0 24px}
+#pp{width:84px;height:126px;flex:none;border-radius:10px;border:2px dashed var(--line);background:var(--tint) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:28px}
+#pp.has{border:0;font-size:0;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+#nm{flex:1;min-width:0;font:600 24px Fraunces,Georgia,serif;background:none;border:0;border-bottom:1.5px solid var(--line);color:var(--fg);padding:6px 0;user-select:text;-webkit-user-select:text}
+#nm::placeholder{color:var(--mute);font-weight:400}
+.sec{margin-bottom:26px}
+.lb{font-size:13px;color:var(--mute);margin:0 0 10px;display:flex;justify-content:space-between}
+.lb b{color:var(--fg);font-weight:600}
+#tags{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:none;font-size:13px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--accFg)}
+#nt{margin-top:10px;width:100%;padding:9px 13px;border-radius:999px;border:1px dashed var(--line);background:none;color:var(--fg);font:inherit;font-size:13px;user-select:text;-webkit-user-select:text}
+#st{display:flex;justify-content:space-between;max-width:360px}
+.s{font-size:27px;line-height:1;color:var(--line);background:none;border:0;padding:4px 0}
+.s.on{color:#f2b544}
+.scn{position:relative;background:var(--tint);border-radius:14px;padding:8px;margin-bottom:14px}
+.scn img{display:block;width:100%;height:auto;border-radius:10px;cursor:zoom-in}
+.scn .x{position:absolute;top:14px;right:14px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:16px;line-height:1;padding:0}
+.em{display:flex;gap:6px;margin:10px 2px 8px}
+.em button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;font-size:20px;line-height:1;padding:0}
+.em button.on{background:var(--acc);border-color:var(--acc)}
+.em .del{margin-left:auto;border-color:transparent;font-size:18px}
+.scn textarea{min-height:60px;background:var(--bg);font-size:14px;padding:10px 12px}
+#addimg{width:100%;height:56px;border:2px dashed var(--line);border-radius:14px;background:var(--bg);color:var(--mute);font-size:14px;position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);box-shadow:0 0 0 8px var(--bg)}
+textarea{width:100%;border:0;background:var(--tint);color:var(--fg);border-radius:12px;padding:14px;font:inherit;font-size:15px;line-height:1.55;resize:none;user-select:text;-webkit-user-select:text}
+#qt{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:19px;border-left:3px solid var(--acc);border-radius:4px 12px 12px 4px;min-height:92px}
+#rv{min-height:130px}
+#warn{font-size:12px;color:var(--acc);margin:0 0 12px}
+#add{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:5;border:0;border-radius:999px;padding:10px 16px;background:var(--acc);color:var(--accFg);font-size:14px;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+#add:disabled{opacity:.45}
+#lbx{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px}
+#lbx img{max-width:100%;max-height:100%;border-radius:8px}
+input[type=file]{display:none}
+@media (prefers-reduced-motion:reduce){.p{will-change:auto}}
+</style>
+</head>
+<body>
+<div id="view"><div id="persp"><div id="stage"></div></div></div>
+<button id="add">+ Thêm phim</button>
+<div id="info"><span id="t"></span><small id="meta"></small><small id="qq"></small></div>
+
+<div id="d" role="dialog" aria-label="Chi tiết phim"><div class="in">
+  <div class="hd"><button id="bk" aria-label="Quay lại">←</button><button id="rm" aria-label="Xóa phim">🗑</button></div>
+  <div id="cf" hidden><span>Xóa phim này khỏi sổ?</span><div><button id="no">Hủy</button><button id="yes">Xóa</button></div></div>
+  <p id="warn" hidden>Bộ nhớ trình duyệt đã đầy, ảnh mới có thể không được lưu.</p>
+  <div class="top rv">
+    <button id="pp" aria-label="Chọn poster">+</button>
+    <input id="nm" placeholder="Tên phim" maxlength="80" autocomplete="off">
+  </div>
+  <div class="sec rv"><p class="lb">Thể loại</p><div id="tags"></div><input id="nt" placeholder="+ Thêm thể loại khác" maxlength="20"></div>
+  <div class="sec rv"><p class="lb">Điểm của mình <b id="sv"></b></p><div id="st"></div></div>
+  <div class="sec rv"><p class="lb">Câu thoại ấn tượng nhất</p><textarea id="qt" placeholder="Ghi câu thoại bạn nhớ nhất..."></textarea></div>
+  <div class="sec rv"><p class="lb">Nhận xét</p><textarea id="rv" placeholder="Cảm nhận của bạn sau khi xem..."></textarea></div>
+  <div class="sec rv"><p class="lb">Phân cảnh yêu thích</p><div id="sc"></div><button id="addimg">+ Thêm ảnh phân cảnh</button></div>
+</div></div>
+<div id="lbx"><img alt=""></div>
+<input type="file" id="fp" accept="image/*">
+<input type="file" id="fs" accept="image/*" multiple>
+
+<script>
+const W=176,MAX=20,MIN=4,$=id=>document.getElementById(id),stage=$('stage');
+let n,step,R;
+function layout(){n=data.length;step=360/n;R=Math.round((W/2)/Math.tan(Math.PI/n)*1.4);$('add').disabled=n>=MAX}
+const PRE=['Lãng mạn','Chữa lành','Hành động','Kinh dị','Hoạt hình','Hài','Tâm lý','Viễn tưởng','Nhạc kịch','Gia đình'];
+const blank=()=>({name:'',poster:'',tags:[],score:0,review:'',quote:'',scenes:[]});
+let data=[...Array(8)].map(blank);
+try{const s=JSON.parse(localStorage.getItem('pxv2')||'null');
+ if(Array.isArray(s)&&s.length){data=s.map(x=>Object.assign(blank(),x,{scenes:(x.scenes||[]).map(c=>typeof c==='string'?{src:c,emo:'',note:''}:c)}));while(data.length<MIN)data.push(blank())}
+ else{const o=JSON.parse(localStorage.getItem('poster-xoay')||'null');if(o)data.forEach((d,i)=>{d.name=(o.names||[])[i]||'';d.poster=(o.imgs||[])[i]||''})}}catch(e){}
+layout();
+let timer;
+function save(){clearTimeout(timer);timer=setTimeout(()=>{try{localStorage.setItem('pxv2',JSON.stringify(data));$('warn').hidden=true}catch(e){$('warn').hidden=false}},250)}
+function shrink(file,max,q,cb){const img=new Image(),u=URL.createObjectURL(file);
+ img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',q))};img.src=u}
+const bg=(el,u)=>{el.style.backgroundImage=u?`url(${u})`:'';el.classList.toggle('has',!!u)};
+
+/* vòng xoay */
+let els=[];
+function build(){stage.textContent='';els=data.map((x,i)=>{const d=document.createElement('div');d.className='p';d.dataset.i=i;
+ d.innerHTML='<i>+</i><em>Thêm phim</em>';stage.appendChild(d);bg(d,x.poster);return d})}
+build();
+let off=0,target=0,vel=0,drag=false,lastX=0,moved=0,raf=0;
+const front=()=>((Math.round(-off/step)%n)+n)%n;
+function title(){const x=data[front()]||blank();$('t').textContent=x.name;
+ const m=[];if(x.score)m.push('★ '+x.score+'/10');m.push(...x.tags.slice(0,2));
+ $('meta').textContent=m.length?m.join(' · '):(x.name||x.poster?'Chạm để thêm thể loại và điểm':'Chạm khung ở giữa để thêm phim');
+ const q=x.quote.trim();$('qq').textContent=q?'“'+q+'”':''}
+function render(){
+ stage.style.transform=`translateZ(${-R}px)`;
+ els.forEach((el,i)=>{const a=i*step+off,c=Math.cos(a*Math.PI/180);
+  el.style.transform=`translate(-50%,-50%) rotateY(${a}deg) translateZ(${R}px)`;
+  el.style.opacity=.35+.65*(c+1)/2});
+ title();
+}
+function loop(){
+ if(!drag){off+=(target-off)*.14;if(Math.abs(target-off)<.05){off=target;render();raf=0;return}}
+ render();raf=requestAnimationFrame(loop);
+}
+const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+$('add').onclick=()=>{if(data.length>=MAX)return;const f=front();data.push(blank());save();layout();build();off=-f*step;target=off;render();
+ const k=n-1,a=((k*step+off)%360+540)%360-180;target=Math.round((off-a)/step)*step;kick()};
+const v=$('view');
+v.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;moved=0;vel=0;v.setPointerCapture(e.pointerId);kick()});
+v.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX;lastX=e.clientX;moved+=Math.abs(dx);vel=dx*.35;off+=dx*.35});
+function end(e){if(!drag)return;drag=false;target=Math.round((off+vel*8)/step)*step;kick();
+ if(moved<6){const el=document.elementFromPoint(e.clientX,e.clientY),p=el&&el.closest('.p');
+  if(p){const i=+p.dataset.i;if(i===front())openD(i);
+   else{const a=((i*step+off)%360+540)%360-180;target=Math.round((off-a)/step)*step}}}}
+v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);
+
+/* trang chi tiết */
+let di=0;const d=$('d'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const EASE='cubic-bezier(.2,.8,.2,1)',DUR=reduce?0:460;
+function from(i){const r=els[i].getBoundingClientRect(),w=innerWidth,h=innerHeight;
+ return `inset(${Math.max(0,r.top)}px ${Math.max(0,w-r.right)}px ${Math.max(0,h-r.bottom)}px ${Math.max(0,r.left)}px round 12px)`}
+function fill(){$('cf').hidden=true;const x=data[di];bg($('pp'),x.poster);$('nm').value=x.name;$('qt').value=x.quote;$('rv').value=x.review;tagsUI();starsUI();scenesUI()}
+function openD(i){di=i;fill();const f=from(i);d.style.clipPath=f;d.style.display='block';d.scrollTop=0;
+ const a=d.animate([{clipPath:f},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],{duration:DUR,easing:EASE,fill:'both'});
+ a.onfinish=()=>{d.style.clipPath='none';a.cancel()};
+ if(!reduce)d.querySelectorAll('.rv').forEach((el,k)=>el.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:420,delay:140+k*50,easing:EASE,fill:'backwards'}))}
+function closeD(){const f=from(di);bg(els[di],data[di].poster);title();
+ d.style.clipPath='none';const a=d.animate([{clipPath:'inset(0px 0px 0px 0px round 0px)'},{clipPath:f}],{duration:DUR*.85,easing:EASE,fill:'both'});
+ a.onfinish=()=>{d.style.display='none';a.cancel()}}
+$('bk').onclick=closeD;
+$('pp').onclick=()=>$('fp').click();
+$('fp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ shrink(f,560,.82,u=>{data[di].poster=u;bg($('pp'),u);bg(els[di],u);save()})};
+$('nm').oninput=e=>{data[di].name=e.target.value;save()};
+$('qt').oninput=e=>{data[di].quote=e.target.value;save()};
+$('rv').oninput=e=>{data[di].review=e.target.value;save()};
+
+function tagsUI(){const box=$('tags');box.textContent='';const all=[...PRE,...data[di].tags.filter(t=>!PRE.includes(t))];
+ all.forEach(t=>{const b=document.createElement('button');b.className='chip'+(data[di].tags.includes(t)?' on':'');b.textContent=t;
+  b.onclick=()=>{const a=data[di].tags,k=a.indexOf(t);k<0?a.push(t):a.splice(k,1);save();tagsUI()};box.appendChild(b)})}
+$('nt').onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const t=e.target.value.trim();
+ if(t&&!data[di].tags.includes(t)){data[di].tags.push(t);save()}e.target.value='';tagsUI()};
+function starsUI(){const box=$('st');box.textContent='';const s=data[di].score;
+ for(let k=1;k<=10;k++){const b=document.createElement('button');b.className='s'+(k<=s?' on':'');b.textContent='★';b.setAttribute('aria-label',k+' trên 10');
+  b.onclick=()=>{data[di].score=(data[di].score===k?0:k);save();starsUI()};box.appendChild(b)}
+ $('sv').textContent=s?s+'/10':''}
+const EMO=['😭','🥺','😍','😆','😮','🔥'];
+function scenesUI(){const box=$('sc');box.textContent='';
+ data[di].scenes.forEach((sc,k)=>{const c=document.createElement('div');c.className='scn';
+  const im=document.createElement('img');im.src=sc.src;im.alt='Phân cảnh '+(k+1);im.onclick=()=>{$('lbx').firstElementChild.src=sc.src;$('lbx').style.display='flex'};
+  const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Xóa ảnh');
+  x.onclick=()=>{data[di].scenes.splice(k,1);save();scenesUI()};
+  const row=document.createElement('div');row.className='em';
+  EMO.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.className=sc.emo===e?'on':'';
+   b.onclick=()=>{sc.emo=sc.emo===e?'':e;save();[...row.children].forEach(y=>{if(y!==x)y.className=y.textContent===sc.emo?'on':''})};row.appendChild(b)});
+  const t=document.createElement('textarea');t.placeholder='Cảm xúc của bạn về cảnh này...';t.value=sc.note;t.oninput=()=>{sc.note=t.value;save()};
+  x.className='del';x.textContent='🗑';row.appendChild(x);c.append(im,row,t);box.appendChild(c)})}
+$('addimg').onclick=()=>$('fs').click();
+$('fs').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const out=[];let left=fs.length;
+ fs.forEach((f,i)=>shrink(f,900,.76,u=>{out[i]=u;if(--left===0){out.forEach(u=>data[di].scenes.push({src:u,emo:'',note:''}));save();scenesUI()}}))};
+$('rm').onclick=()=>{$('cf').hidden=!$('cf').hidden};
+$('no').onclick=()=>{$('cf').hidden=true};
+$('yes').onclick=()=>{const i=di;if(data.length>MIN)data.splice(i,1);else data[i]=blank();save();layout();build();
+ off=-Math.min(i,data.length-1)*step;target=off;render();
+ d.style.clipPath='none';const a=d.animate([{opacity:1},{opacity:0}],{duration:240,fill:'both'});a.onfinish=()=>{d.style.display='none';a.cancel()}};
+$('lbx').onclick=()=>{$('lbx').style.display='none'};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+render();
+</script>
+</body>
+</html>
